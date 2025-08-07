@@ -1,0 +1,261 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Grade Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background: #f1f1f1;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+    .output {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e6ffe6;
+      border-left: 5px solid green;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 12px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Grade Calculator</h1>
+    
+    <label for="scoresInput">Enter Scores (comma-separated):</label>
+    <input type="text" id="scoresInput" placeholder="e.g. 85, 92, 78, 96, 88">
+    
+    <label for="languageSelect">Choose Programming Language:</label>
+    <select id="languageSelect">
+      <option>JavaScript</option>
+      <option>Java</option>
+      <option>Python</option>
+      <option>C++</option>
+      <option>C</option>
+      <option>Go</option>
+      <option>Ruby</option>
+      <option>TypeScript</option>
+    </select>
+    
+    <button onclick="generateReport()">Calculate Grade</button>
+    
+    <div class="output" id="output" style="display:none;"></div>
+  </div>
+
+  <div class="footer">
+    Created using JavaScript logic. Other language options are for display only.
+  </div>
+
+  <script>
+    function calculateGrade(scores) {
+      let total = scores.reduce((sum, score) => sum + score, 0);
+      let average = total / scores.length;
+
+      let letterGrade;
+      if (average >= 90) {
+        letterGrade = "A";
+      } else if (average >= 80) {
+        letterGrade = "B";
+      } else if (average >= 70) {
+        letterGrade = "C";
+      } else if (average >= 60) {
+        letterGrade = "D";
+      } else {
+        letterGrade = "F";
+      }
+
+      return {
+        scores: scores,
+        average: average.toFixed(2),
+        letterGrade: letterGrade
+      };
+    }
+
+    function generateReport() {
+      const input = document.getElementById("scoresInput").value;
+      const language = document.getElementById("languageSelect").value;
+      const scores = input.split(",").map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+
+      if (scores.length === 0) {
+        alert("Please enter valid scores.");
+        return;
+      }
+
+      const result = calculateGrade(scores);
+      const outputDiv = document.getElementById("output");
+      outputDiv.innerHTML = `
+        <strong>Selected Language:</strong> ${language} <br>
+        <strong>Scores:</strong> ${result.scores.join(", ")} <br>
+        <strong>Average:</strong> ${result.average}% <br>
+        <strong>Letter Grade:</strong> ${result.letterGrade}
+      `;
+      outputDiv.style.display = "block";
+    }
+  </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grade Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(to right, #6dd5ed, #2193b0);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 1s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+  <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-xl fade-in">
+    <h1 class="text-3xl font-bold text-center text-blue-700 mb-6">🎓 Grade Calculator</h1>
+
+    <div id="input-section" class="space-y-4">
+      <input type="number" id="markInput" placeholder="Enter marks (0-100)" class="w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <div class="flex justify-between">
+        <button onclick="addMark()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">Add Mark</button>
+        <button onclick="calculateResults()" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">Calculate Grade</button>
+      </div>
+    </div>
+
+    <div id="marksList" class="mt-4 text-gray-700"></div>
+
+    <div id="resultCard" class="mt-6 hidden bg-blue-100 p-4 rounded-lg space-y-2 fade-in"></div>
+
+    <div id="coupon" class="hidden mt-4 p-4 bg-yellow-200 text-center text-xl font-bold rounded-md">
+      🎁 Congratulations! Use code <span class="text-red-600">NIKE90</span> for 90% OFF!
+    </div>
+
+    <div id="aiTips" class="hidden mt-4 bg-purple-100 p-4 rounded-md fade-in">
+      <h2 class="font-bold text-purple-800 text-lg mb-2">📈 AI Tips to Score Better Next Time:</h2>
+      <ul class="list-disc pl-6 text-purple-700" id="tipsList"></ul>
+    </div>
+  </div>
+
+  <script>
+    let marks = [];
+
+    function addMark() {
+      const input = document.getElementById('markInput');
+      const mark = parseInt(input.value);
+
+      if (isNaN(mark) || mark < 0 || mark > 100) {
+        alert("Please enter a valid mark between 0 and 100.");
+        return;
+      }
+
+      marks.push(mark);
+      input.value = "";
+      displayMarks();
+    }
+
+    function displayMarks() {
+      const list = document.getElementById('marksList');
+      list.innerHTML = `<strong>Marks:</strong> ${marks.join(", ")}`;
+    }
+
+    function calculateResults() {
+      if (marks.length === 0) {
+        alert("Please add at least one mark.");
+        return;
+      }
+
+      const total = marks.reduce((sum, m) => sum + m, 0);
+      const average = total / marks.length;
+
+      let grade = "";
+      if (average >= 90) grade = "A";
+      else if (average >= 80) grade = "B";
+      else if (average >= 70) grade = "C";
+      else if (average >= 60) grade = "D";
+      else grade = "F";
+
+      const rank = getRank(average);
+
+      const result = document.getElementById('resultCard');
+      result.innerHTML = `
+        <p><strong>Total Marks:</strong> ${total}</p>
+        <p><strong>Average:</strong> ${average.toFixed(2)}</p>
+        <p><strong>Grade:</strong> ${grade}</p>
+        <p><strong>Rank:</strong> ${rank}</p>
+      `;
+      result.classList.remove('hidden');
+
+      // Show coupon if marks are great
+      document.getElementById('coupon').classList.toggle('hidden', average < 90);
+
+      // Show AI Tips
+      generateAITips(average);
+    }
+
+    function getRank(avg) {
+      if (avg >= 95) return "Topper 🏆";
+      if (avg >= 85) return "Excellent 🥈";
+      if (avg >= 75) return "Good 🥉";
+      if (avg >= 60) return "Average";
+      return "Needs Improvement 😓";
+    }
+
+    function generateAITips(avg) {
+      const tips = [
+        "Study consistently every day.",
+        "Revise your mistakes weekly.",
+        "Watch short concept videos.",
+        "Use flashcards for memorization.",
+        "Take mock tests regularly.",
+        "Sleep 7-8 hrs to improve focus.",
+        "Join group discussions with friends.",
+        "Ask doubts immediately when stuck.",
+      ];
+
+      const aiSection = document.getElementById('aiTips');
+      const tipList = document.getElementById('tipsList');
+      tipList.innerHTML = "";
+
+      // Show better tips if marks are low
+      const suggested = avg >= 80 ? tips.slice(0, 3) : tips.slice(0, 6);
+      suggested.forEach(tip => {
+        const li = document.createElement('li');
+        li.innerText = tip;
+        tipList.appendChild(li);
+      });
+
+      aiSection.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
